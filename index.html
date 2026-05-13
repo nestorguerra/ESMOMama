@@ -1,0 +1,1525 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7fbfd">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ESMO Mama TNBC">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Herramienta movil de apoyo a decision clinica para cancer de mama triple negativo metastasico basada en guias ESMO y fuentes verificables.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>ESMO Mama TNBC</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6fbfd;
+      --bg-2: #eef7fa;
+      --ink: #10212a;
+      --muted: #5e7180;
+      --soft: #d8e9ee;
+      --line: rgba(35, 79, 91, .13);
+      --glass: rgba(255, 255, 255, .72);
+      --glass-strong: rgba(255, 255, 255, .88);
+      --cyan: #05899a;
+      --cyan-dark: #06606f;
+      --rose: #ee5b7f;
+      --violet: #7b61ff;
+      --amber: #b67611;
+      --green: #16875d;
+      --red: #b13d52;
+      --shadow: 0 18px 60px rgba(20, 73, 90, .14);
+      --shadow-soft: 0 10px 36px rgba(20, 73, 90, .10);
+      --radius: 24px;
+      --radius-sm: 16px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 18% 0%, rgba(93, 197, 209, .24), transparent 26rem),
+        radial-gradient(circle at 86% 16%, rgba(238, 91, 127, .12), transparent 22rem),
+        linear-gradient(145deg, var(--bg), var(--bg-2) 48%, #ffffff);
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { color: inherit; }
+
+    .app {
+      width: min(100%, 520px);
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: calc(14px + var(--safe-top)) 14px calc(92px + var(--safe-bottom));
+      position: relative;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      margin: -2px -2px 14px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255,255,255,.78);
+      border-radius: 0 0 28px 28px;
+      background: rgba(255,255,255,.68);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(24px) saturate(1.35);
+      -webkit-backdrop-filter: blur(24px) saturate(1.35);
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      border-radius: 17px;
+      background: rgba(255,255,255,.64);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.86), 0 8px 22px rgba(20,73,90,.10);
+    }
+
+    .icon { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .solid { fill: currentColor; stroke: none; }
+
+    .brand {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(25px, 7vw, 34px);
+      line-height: .98;
+      letter-spacing: 0;
+      font-weight: 800;
+      color: var(--cyan-dark);
+    }
+
+    .brand h1 span { color: var(--rose); font-weight: 400; }
+    .brand p {
+      margin: 5px 0 0;
+      font-size: 13px;
+      line-height: 1.28;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-date {
+      min-width: 78px;
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .date-strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(86px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 10px;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    .quick-grid::-webkit-scrollbar { display: none; }
+
+    .metric {
+      scroll-snap-align: start;
+      min-height: 112px;
+      border-radius: 19px;
+      padding: 13px 11px;
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,.82);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(18px) saturate(1.25);
+      -webkit-backdrop-filter: blur(18px) saturate(1.25);
+      display: grid;
+      align-content: space-between;
+    }
+
+    .metric label {
+      font-size: 11px;
+      color: #516775;
+      line-height: 1.15;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+      margin-top: 8px;
+      letter-spacing: 0;
+    }
+
+    .metric small {
+      display: block;
+      color: var(--cyan-dark);
+      font-size: 12px;
+      line-height: 1.1;
+      margin-top: 5px;
+    }
+
+    .panel {
+      border-radius: var(--radius);
+      background: var(--glass);
+      border: 1px solid rgba(255,255,255,.84);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(22px) saturate(1.25);
+      -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    }
+
+    .patient-card {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 13px;
+      align-items: center;
+      margin: 8px 0 14px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: linear-gradient(145deg, #08a3ad, #086d82);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 12px 28px rgba(5,137,154,.22);
+    }
+
+    .patient-name {
+      min-width: 0;
+    }
+
+    .patient-name span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .patient-name strong {
+      display: block;
+      font-size: 20px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .patient-name small {
+      color: var(--muted);
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+    }
+
+    .mini-score {
+      display: grid;
+      grid-template-columns: repeat(2, 64px);
+      gap: 8px;
+    }
+
+    .mini-score div {
+      min-height: 62px;
+      border-radius: 18px;
+      padding: 10px;
+      background: rgba(255,255,255,.56);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.85);
+    }
+
+    .mini-score span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .mini-score strong { font-size: 22px; }
+
+    .tabs {
+      display: none;
+    }
+
+    .view {
+      display: none;
+      animation: viewIn .22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .recommendation {
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(5,137,154,.23);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--cyan-dark);
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 14px;
+    }
+
+    .section-label .mark {
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 15px;
+      color: var(--cyan);
+      background: rgba(255,255,255,.72);
+      box-shadow: inset 0 0 0 1px rgba(5,137,154,.16);
+    }
+
+    .rec-head {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .rec-title {
+      margin: 0;
+      font-size: clamp(30px, 9vw, 46px);
+      line-height: .98;
+      letter-spacing: 0;
+      max-width: 100%;
+    }
+
+    .confidence {
+      width: 92px;
+      min-height: 92px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background: rgba(255,255,255,.68);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.9);
+      color: var(--cyan-dark);
+      position: relative;
+    }
+
+    .confidence::before {
+      content: "";
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 7px solid rgba(5,137,154,.18);
+      border-right-color: var(--cyan);
+      transform: rotate(-25deg);
+      position: absolute;
+    }
+
+    .confidence strong {
+      position: relative;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .confidence small {
+      position: relative;
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      line-height: 1.1;
+      font-weight: 700;
+      color: var(--cyan-dark);
+      background: rgba(211, 246, 248, .72);
+    }
+
+    .pill.rose { color: #9f2346; background: rgba(255, 221, 231, .78); }
+    .pill.warn { color: #7d530a; background: rgba(255, 238, 196, .76); }
+    .pill.gray { color: #5b6870; background: rgba(236, 243, 245, .82); }
+    .pill.violet { color: #5041b5; background: rgba(229, 225, 255, .82); }
+
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .evidence-grid h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .evidence-grid p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .cta-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      min-height: 48px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 14px;
+      font-weight: 800;
+      font-size: 14px;
+      background: rgba(255,255,255,.72);
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.12), 0 8px 22px rgba(20,73,90,.10);
+      min-width: 0;
+    }
+
+    .btn.primary {
+      color: #fff;
+      background: linear-gradient(180deg, #15b4bd, #05899a);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 14px 30px rgba(5,137,154,.28);
+    }
+
+    .btn.icon-only {
+      width: 54px;
+      padding: 0;
+      flex: 0 0 auto;
+    }
+
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      overflow: hidden;
+      margin: 0 0 14px;
+    }
+
+    .strip .cell {
+      padding: 14px 10px;
+      border-right: 1px solid var(--line);
+    }
+
+    .strip .cell:last-child { border-right: 0; }
+
+    .cell span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 5px;
+    }
+
+    .cell strong {
+      color: var(--cyan-dark);
+      font-size: 18px;
+    }
+
+    .cell small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.15;
+    }
+
+    .steps {
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .steps-head, .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .steps-head h2, .card-head h2 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--cyan-dark);
+    }
+
+    .link-btn {
+      color: var(--cyan-dark);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 0;
+    }
+
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      position: relative;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 31px;
+      left: 12%;
+      right: 12%;
+      border-top: 1px dashed rgba(35,79,91,.22);
+    }
+
+    .step {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step .circle {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 9px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan-dark);
+      background: rgba(255,255,255,.78);
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.13), 0 8px 20px rgba(20,73,90,.08);
+    }
+
+    .step strong {
+      display: block;
+      color: var(--cyan-dark);
+      font-size: 12px;
+      line-height: 1.16;
+    }
+
+    .step small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+
+    .considerations {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .ribbon {
+      width: 46px;
+      height: 46px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      color: var(--rose);
+      background: rgba(255,255,255,.76);
+      box-shadow: inset 0 0 0 1px rgba(238,91,127,.14);
+    }
+
+    .considerations h2 {
+      margin: 0 0 9px;
+      font-size: 15px;
+    }
+
+    .select-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      padding: 13px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+      gap: 7px;
+    }
+
+    .segment {
+      min-height: 40px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.58);
+      color: #405662;
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.10);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .segment.active {
+      color: white;
+      background: linear-gradient(180deg, #10aeb8, #087f91);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 24px rgba(5,137,154,.22);
+    }
+
+    .number-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .number-row input {
+      width: 100%;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid rgba(35,79,91,.12);
+      background: rgba(255,255,255,.66);
+      padding: 0 12px;
+      outline: none;
+      font-weight: 800;
+    }
+
+    .switch-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .switch-item {
+      min-height: 48px;
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 11px;
+      align-items: center;
+      background: rgba(255,255,255,.58);
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.10);
+    }
+
+    .check-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: #c4d7de;
+      transition: .18s ease;
+    }
+
+    .switch-item.done .check-dot { background: var(--green); }
+
+    .switch-item span {
+      font-size: 13px;
+      font-weight: 740;
+    }
+
+    .switch-item small {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .content-card {
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .list-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 11px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.54);
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.08);
+    }
+
+    .list-row strong {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 3px;
+    }
+
+    .list-row p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .tiny-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--cyan-dark);
+      background: rgba(222, 247, 249, .74);
+    }
+
+    .treatment-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .therapy {
+      padding: 14px;
+      display: grid;
+      gap: 9px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.56);
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.09);
+    }
+
+    .therapy header {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .therapy h3 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1.15;
+    }
+
+    .therapy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .source-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .source {
+      display: grid;
+      gap: 7px;
+      padding: 14px;
+      text-decoration: none;
+      border-radius: 18px;
+      background: rgba(255,255,255,.58);
+      box-shadow: inset 0 0 0 1px rgba(35,79,91,.09);
+    }
+
+    .source strong {
+      color: var(--cyan-dark);
+      font-size: 14px;
+    }
+
+    .source span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    .notice {
+      padding: 13px;
+      border-radius: 18px;
+      margin: 0 0 14px;
+      background: rgba(255, 245, 226, .72);
+      color: #705012;
+      border: 1px solid rgba(182,118,17,.16);
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    .drawer {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 60;
+      display: none;
+      min-height: 42dvh;
+      max-height: 78dvh;
+      padding: 14px 14px calc(18px + var(--safe-bottom));
+      background: rgba(248,252,253,.92);
+      border-radius: 28px 28px 0 0;
+      box-shadow: 0 -20px 70px rgba(10,54,67,.24);
+      backdrop-filter: blur(26px) saturate(1.3);
+      -webkit-backdrop-filter: blur(26px) saturate(1.3);
+      overflow: auto;
+    }
+
+    .drawer.open { display: block; animation: drawerIn .2s ease; }
+    .scrim {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 30, 38, .22);
+      z-index: 55;
+    }
+
+    .scrim.open { display: block; }
+
+    @keyframes drawerIn {
+      from { transform: translateY(20px); opacity: .8; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: max(10px, var(--safe-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      width: min(calc(100% - 18px), 506px);
+      height: 74px;
+      padding: 8px;
+      border-radius: 26px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      background: rgba(255,255,255,.72);
+      border: 1px solid rgba(255,255,255,.86);
+      box-shadow: 0 18px 54px rgba(20,73,90,.20);
+      backdrop-filter: blur(24px) saturate(1.28);
+      -webkit-backdrop-filter: blur(24px) saturate(1.28);
+    }
+
+    .nav-item {
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      gap: 2px;
+      background: transparent;
+      color: #315263;
+      font-size: 10px;
+      font-weight: 720;
+      min-width: 0;
+      position: relative;
+    }
+
+    .nav-item svg { width: 21px; height: 21px; }
+    .nav-item.active {
+      color: var(--cyan-dark);
+      background: rgba(218, 246, 249, .74);
+      box-shadow: inset 0 0 0 1px rgba(5,137,154,.08);
+    }
+
+    .nav-item.active::after {
+      content: "";
+      width: 26px;
+      height: 3px;
+      border-radius: 99px;
+      position: absolute;
+      bottom: 5px;
+      background: var(--cyan);
+    }
+
+    @media (min-width: 840px) {
+      .app {
+        width: min(1180px, 100%);
+        display: grid;
+        grid-template-columns: 380px 1fr;
+        gap: 18px;
+        padding-bottom: 22px;
+      }
+
+      .topbar {
+        grid-column: 1 / -1;
+        border-radius: 28px;
+      }
+
+      .desktop-left {
+        position: sticky;
+        top: 104px;
+        align-self: start;
+      }
+
+      .bottom-nav {
+        left: 14px;
+        top: 246px;
+        bottom: auto;
+        transform: none;
+        width: 92px;
+        height: auto;
+        grid-template-columns: 1fr;
+        padding: 8px;
+      }
+
+      .nav-item {
+        min-height: 78px;
+      }
+
+      .nav-item.active::after {
+        width: 3px;
+        height: 30px;
+        left: 5px;
+        bottom: auto;
+      }
+
+      .desktop-main {
+        min-width: 0;
+      }
+
+      .quick-grid {
+        grid-template-columns: repeat(5, 1fr);
+        overflow: visible;
+      }
+    }
+
+    @media (max-width: 430px) {
+      .app { padding-left: 10px; padding-right: 10px; }
+      .topbar { padding: 12px; gap: 9px; }
+      .icon-btn { width: 44px; height: 44px; border-radius: 16px; }
+      .brand p { font-size: 12px; }
+      .status-date { display: none; }
+      .patient-card { grid-template-columns: auto 1fr; }
+      .mini-score { grid-column: 1 / -1; grid-template-columns: repeat(2, 1fr); }
+      .rec-head { grid-template-columns: 1fr; }
+      .confidence { width: 100%; min-height: 72px; display: flex; justify-content: center; gap: 8px; }
+      .confidence::before { width: 44px; height: 44px; position: static; }
+      .cta-row { grid-template-columns: 1fr; }
+      .btn.icon-only { width: 100%; }
+      .strip { grid-template-columns: repeat(2, 1fr); }
+      .strip .cell:nth-child(2) { border-right: 0; }
+      .strip .cell:nth-child(1), .strip .cell:nth-child(2) { border-bottom: 1px solid var(--line); }
+      .timeline { grid-template-columns: repeat(2, 1fr); row-gap: 16px; }
+      .timeline::before { display: none; }
+      .bottom-nav { height: 70px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="menuButton" aria-label="Abrir resumen">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="brand">
+        <h1>ESMO <span>Mama</span> TNBC</h1>
+        <p>Cancer de mama triple negativo metastasico</p>
+      </div>
+      <button class="icon-btn" id="dateButton" aria-label="Ver fuentes">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+      </button>
+      <div class="status-date">Guia viva<span class="date-strong">rev. 2025</span></div>
+    </header>
+
+    <aside class="desktop-left">
+      <section class="quick-grid" aria-label="Resumen de biomarcadores">
+        <article class="metric">
+          <label>PD-L1 (CPS)</label>
+          <div><strong id="metricPdl1">10</strong><small id="metricPdl1Text">Positivo</small></div>
+        </article>
+        <article class="metric">
+          <label>gBRCA</label>
+          <div><strong id="metricBrca">wt</strong><small>No mutado</small></div>
+        </article>
+        <article class="metric">
+          <label>HER2 (IHC/ISH)</label>
+          <div><strong id="metricHer2">0</strong><small id="metricHer2Text">Negativo</small></div>
+        </article>
+        <article class="metric">
+          <label>Inmunoterapia previa</label>
+          <div><strong id="metricIci">No</strong><small id="metricIciText">Naive</small></div>
+        </article>
+        <article class="metric">
+          <label>Linea de terapia</label>
+          <div><strong id="metricLine">1L</strong><small>Actual</small></div>
+        </article>
+      </section>
+
+      <section class="patient-card panel">
+        <div class="avatar" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div class="patient-name">
+          <span>Paciente tipo</span>
+          <strong id="patientLabel">Maria Gonzalez</strong>
+          <small id="patientSubtitle">52 anos - metastasico confirmado</small>
+        </div>
+        <div class="mini-score">
+          <div><span>ECOG</span><strong id="metricEcog">1</strong></div>
+          <div><span>Carga</span><strong id="metricBurden">Alta</strong></div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="desktop-main">
+      <section id="view-route" class="view active" aria-label="Ruta clinica">
+        <div class="notice">
+          Herramienta para oncologos. No sustituye juicio clinico, comite molecular, ficha tecnica, disponibilidad local ni la guia ESMO viva. No guarda datos fuera del dispositivo.
+        </div>
+
+        <section class="recommendation panel">
+          <div class="section-label"><span class="mark"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20l9-16-16 9 7 1 1 7Z"/></svg></span>Recomendacion actual</div>
+          <div class="rec-head">
+            <h2 class="rec-title" id="recTitle">Pembrolizumab + quimioterapia</h2>
+            <div class="confidence" aria-label="Nivel de encaje">
+              <div><strong id="recScore">88%</strong><small id="recScoreText">Alto</small></div>
+            </div>
+          </div>
+          <div class="pill-row" id="recPills"></div>
+          <div class="evidence-grid">
+            <div>
+              <h3>Evidencia</h3>
+              <p id="recEvidence">PD-L1 CPS >=10, primera linea y sin contraindicacion a inmunoterapia.</p>
+            </div>
+            <div>
+              <h3>Atencion</h3>
+              <p id="recCaution">Revisar toxicidad inmune, comorbilidad y tratamiento previo perioperatorio.</p>
+            </div>
+          </div>
+          <div class="cta-row">
+            <button class="btn primary" id="acceptButton"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Aceptar ruta</button>
+            <button class="btn" id="detailButton"><svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>Ver detalles</button>
+            <button class="btn icon-only" id="moreButton" aria-label="Mas opciones"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+          </div>
+        </section>
+
+        <section class="strip panel" aria-label="Indicadores de evidencia">
+          <div class="cell"><span>Objetivo</span><strong id="stripGoal">Control</strong><small id="stripGoalText">enfermedad sistemica</small></div>
+          <div class="cell"><span>Imagen</span><strong>8-12 sem</strong><small>o antes si clinica</small></div>
+          <div class="cell"><span>Ensayo</span><strong id="stripTrial">Valorar</strong><small>si elegible</small></div>
+          <div class="cell"><span>Toxicidad</span><strong id="stripTox">Monitor</strong><small id="stripToxText">segun regimen</small></div>
+        </section>
+
+        <section class="steps panel">
+          <div class="steps-head">
+            <h2>Proximos pasos sugeridos</h2>
+            <button class="link-btn" id="showFullPath">Ver ruta completa <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="timeline" id="nextSteps"></div>
+        </section>
+
+        <section class="considerations panel">
+          <div class="ribbon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21s-8-4.5-8-11a5 5 0 0 1 9-3 5 5 0 0 1 7 7c-2 4-8 7-8 7Z"/></svg></div>
+          <div>
+            <h2>Consideraciones clinicas</h2>
+            <div class="pill-row" id="considerationPills"></div>
+          </div>
+        </section>
+
+        <section class="content-card panel">
+          <div class="card-head">
+            <h2>Datos de entrada</h2>
+            <button class="link-btn" data-go="diagnosis">Editar biomarcadores</button>
+          </div>
+          <div class="select-grid" id="routeInputs"></div>
+        </section>
+      </section>
+
+      <section id="view-diagnosis" class="view" aria-label="Diagnostico">
+        <section class="content-card panel">
+          <div class="card-head">
+            <h2>Diagnostico y staging</h2>
+            <span class="pill gray" id="diagnosisProgress">0/0</span>
+          </div>
+          <div class="switch-row" id="diagnosisChecklist"></div>
+        </section>
+        <section class="content-card panel">
+          <div class="card-head"><h2>Biomarcadores minimos</h2></div>
+          <div class="list">
+            <div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M8 3v4M16 3v4M6 11h12v8H6z"/></svg></span><div><strong>ER/PgR/HER2 sobre muestra reciente si es viable</strong><p>Confirma TNBC y no pierdas conversion de receptor ni HER2-low/ultralow con implicacion terapeutica.</p></div></div>
+            <div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M10 2v6L4 20h16L14 8V2"/><path d="M8.5 14h7"/></svg></span><div><strong>PD-L1 CPS, gBRCA1/2 y elegibilidad a inmunoterapia</strong><p>Son los cortes que cambian la primera linea y la secuencia posterior.</p></div></div>
+            <div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></span><div><strong>NGS si hay acceso o ensayo</strong><p>Buscar alteraciones accionables, resistencia, MSI-H/dMMR, NTRK u otras dianas segun contexto local.</p></div></div>
+          </div>
+        </section>
+      </section>
+
+      <section id="view-treatment" class="view" aria-label="Tratamiento">
+        <section class="content-card panel">
+          <div class="card-head">
+            <h2>Selector terapeutico TNBC</h2>
+            <button class="link-btn" id="resetScenario">Reset</button>
+          </div>
+          <div class="select-grid" id="treatmentInputs"></div>
+        </section>
+        <section class="content-card panel">
+          <div class="card-head"><h2>Opciones por escenario</h2></div>
+          <div class="treatment-grid" id="therapyCards"></div>
+        </section>
+      </section>
+
+      <section id="view-follow" class="view" aria-label="Seguimiento">
+        <section class="content-card panel">
+          <div class="card-head"><h2>Seguimiento y seguridad</h2><span class="pill" id="followMode">Activo</span></div>
+          <div class="list" id="followList"></div>
+        </section>
+        <section class="content-card panel">
+          <div class="card-head"><h2>Alertas de reevaluacion</h2></div>
+          <div class="switch-row" id="alertChecklist"></div>
+        </section>
+      </section>
+
+      <section id="view-sources" class="view" aria-label="Fuentes">
+        <section class="content-card panel">
+          <div class="card-head"><h2>Fuentes y trazabilidad</h2></div>
+          <div class="notice">El bloque ESMO de TNBC enlazado esta publicado como guia viva. La pagina expone revision visible de la seccion TNBC en mayo de 2025 y el tronco MBC en diciembre de 2025. Antes de uso clinico real, conviene hacer validacion medica formal y versionado local.</div>
+          <div class="source-list" id="sourceList"></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navegacion principal">
+    <button class="nav-item active" data-tab="route"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h10"/><path d="m17 5 3 3-3 3"/></svg><span>Ruta</span></button>
+    <button class="nav-item" data-tab="diagnosis"><svg class="icon" viewBox="0 0 24 24"><path d="M6 18V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v13"/><path d="M4 21h16M9 8h6M12 5v6"/></svg><span>Diagnostico</span></button>
+    <button class="nav-item" data-tab="treatment"><svg class="icon" viewBox="0 0 24 24"><path d="m10 21 9-9"/><path d="m14 7 3-3 3 3-3 3Z"/><path d="M7 14 3 10l7-7 4 4"/></svg><span>Tratamiento</span></button>
+    <button class="nav-item" data-tab="follow"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-7"/></svg><span>Seguimiento</span></button>
+    <button class="nav-item" data-tab="sources"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg><span>Fuentes</span></button>
+  </nav>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-live="polite"></aside>
+
+  <script>
+    const state = {
+      pdl1: 10,
+      brca: "wt",
+      her2: "0",
+      priorIci: "no",
+      line: "1",
+      relapse: ">12",
+      visceral: "alta",
+      ecog: "1",
+      cns: "no",
+      tnConfirmed: "yes",
+      trial: "yes",
+      accepted: false,
+      diagnosis: new Set(["biopsy", "erprher2", "pdl1", "brca", "ct"]),
+      alerts: new Set(["toxicity"])
+    };
+
+    const sources = [
+      {
+        title: "ESMO Living Guideline - Metastatic Breast Cancer, TNBC",
+        url: "https://www.esmo.org/guidelines/living-guidelines/esmo-living-guideline-metastatic-breast-cancer/triple-negative-breast-cancer",
+        note: "Fuente principal enlazada por el usuario. Pagina de guia viva para cancer de mama triple negativo metastasico."
+      },
+      {
+        title: "Pan-Asian adapted ESMO Clinical Practice Guideline for MBC",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10186487/",
+        note: "Resume recomendaciones ESMO para MBC, HER2-low, gBRCA y secuencias terapeuticas relevantes."
+      },
+      {
+        title: "NICE TA801 - Pembrolizumab plus chemotherapy in untreated metastatic TNBC",
+        url: "https://www.nice.org.uk/guidance/ta801/chapter/1-Recommendations",
+        note: "Recomendacion para PD-L1 CPS >=10 en primera linea, con condiciones de financiacion NHS."
+      },
+      {
+        title: "NICE TA819 - Sacituzumab govitecan after 2 or more therapies",
+        url: "https://www.nice.org.uk/guidance/ta819/chapter/1-Recommendations",
+        note: "Recomendacion de sacituzumab govitecan tras dos o mas terapias sistemicas, una para enfermedad avanzada."
+      },
+      {
+        title: "FDA - Trastuzumab deruxtecan for HER2-low metastatic breast cancer",
+        url: "https://www.fda.gov/drugs/resources-information-approved-drugs/fda-approves-fam-trastuzumab-deruxtecan-nxki-her2-low-breast-cancer",
+        note: "Aprobacion basada en DESTINY-Breast04 para HER2-low tras quimioterapia previa."
+      },
+      {
+        title: "NCI PDQ - Breast Cancer Treatment",
+        url: "https://www.cancer.gov/types/breast/hp/breast-treatment-pdq",
+        note: "Referencia publica de tratamiento y biomarcadores, util para contraste."
+      }
+    ];
+
+    const inputGroups = [
+      { key: "tnConfirmed", label: "Fenotipo TNBC confirmado", options: [["yes", "Si"], ["no", "No"]] },
+      { key: "line", label: "Linea metastasica", options: [["1", "1L"], ["2", "2L"], ["3", "3L+" ]] },
+      { key: "pdl1", label: "PD-L1 CPS", type: "number" },
+      { key: "brca", label: "gBRCA1/2", options: [["mut", "Mutado"], ["wt", "wt"], ["unknown", "Pendiente"]] },
+      { key: "her2", label: "HER2", options: [["0", "0"], ["low", "Low"], ["ultralow", "Ultra-low"], ["pos", "Amplificado"]] },
+      { key: "priorIci", label: "Inmunoterapia previa", options: [["no", "No"], ["yes", "Si"], ["contra", "Contraindicada"]] },
+      { key: "relapse", label: "Intervalo libre tras neo/adyuvancia", options: [["denovo", "De novo"], ["0-6", "0-6 m"], ["6-12", "6-12 m"], [">12", ">12 m"]] },
+      { key: "visceral", label: "Carga/tempo", options: [["baja", "Baja"], ["alta", "Alta"], ["crisis", "Crisis visceral"]] },
+      { key: "ecog", label: "ECOG", options: [["0", "0"], ["1", "1"], ["2", "2"], ["3", "3+"]] },
+      { key: "cns", label: "Metastasis SNC", options: [["no", "No"], ["stable", "Estables"], ["active", "Activas"]] },
+      { key: "trial", label: "Ensayo clinico disponible", options: [["yes", "Considerar"], ["no", "No disponible"]] }
+    ];
+
+    const diagnosisItems = [
+      ["biopsy", "Biopsia de lesion metastasica", "Si es segura y puede cambiar receptores o biomarcadores."],
+      ["erprher2", "ER, PgR, HER2 IHC/ISH", "Reconfirmar TNBC y clasificar HER2 0/low/ultralow."],
+      ["pdl1", "PD-L1 CPS por ensayo validado", "Clave para pembrolizumab + quimioterapia en 1L."],
+      ["brca", "gBRCA1/2", "Cambian PARP y consejo genetico/familiar."],
+      ["ngs", "NGS / panel molecular", "Priorizar si ensayo, enfermedad refractaria o dudas de diana."],
+      ["ct", "TC toraco-abdomino-pelvico", "Base de medicion RECIST y carga tumoral."],
+      ["bone", "Valoracion osea si sintomas/alto riesgo", "Gammagrafia, PET/TC o RM segun contexto."],
+      ["brain", "RM cerebral si sintomas o alto riesgo", "No hacer por rutina en todos, pero bajo umbral si clinica."],
+      ["baseline", "Labs, ECOG, comorbilidad, fertilidad y objetivos", "Define intensidad, seguridad y preferencias."],
+      ["support", "Plan de soporte precoz", "Dolor, nutricion, psicooncologia, hueso y paliativos integrados."]
+    ];
+
+    const alertItems = [
+      ["progression", "Progresion RECIST o deterioro clinico", "Rebiopsia/NGS si cambia estrategia."],
+      ["toxicity", "Toxicidad grado 3-4 o persistente", "Ajuste, pausa, manejo especifico."],
+      ["cns", "Nueva clinica neurologica", "RM cerebral y manejo multidisciplinar."],
+      ["receptor", "Discordancia clinica o respuesta atipica", "Revisar receptores y patologia."],
+      ["trial", "Ventana para ensayo clinico", "No esperar a agotamiento si hay opcion real."]
+    ];
+
+    function recommendation(s) {
+      if (s.tnConfirmed === "no") {
+        return {
+          title: "Fuera de ruta TNBC",
+          score: 99,
+          evidence: "La ruta exige ER/PgR negativos y HER2 no amplificado. Reconfirmar anatomia patologica.",
+          caution: "Derivar a algoritmo HR+ o HER2+ si corresponde.",
+          tags: [["gray", "Reclasificar"], ["warn", "No aplicar TNBC"]],
+          goal: "Revisar",
+          tox: "N/A",
+          steps: [["Patologia", "Reconfirmar receptores"], ["Molecular", "Completar biomarcadores"], ["Comite", "Ruta correcta"], ["Fuente", "Guia viva ESMO"]]
+        };
+      }
+
+      const pdl1Positive = Number(s.pdl1) >= 10;
+      const brcaMut = s.brca === "mut";
+      const laterLine = Number(s.line) >= 2;
+      const her2Low = s.her2 === "low" || s.her2 === "ultralow";
+      const iciBlocked = s.priorIci === "yes" || s.priorIci === "contra";
+      const rapid = s.visceral === "alta" || s.visceral === "crisis";
+
+      if (s.line === "1" && pdl1Positive && !iciBlocked) {
+        return {
+          title: "Pembrolizumab + quimioterapia",
+          score: 88,
+          evidence: "Primera linea con PD-L1 CPS >=10 y paciente candidata a inmunoterapia.",
+          caution: brcaMut ? "gBRCA mutado: discutir secuencia con PARP; la eleccion depende de tempo, carga y preferencias." : "Seleccionar backbone segun exposicion previa, neuropatia, necesidad de platino y toxicidad.",
+          tags: [["", "PD-L1 positivo"], ["", "1L"], ["violet", "ICI elegible"]],
+          goal: rapid ? "Respuesta" : "Control",
+          tox: "Inmune",
+          steps: [["Iniciar", "Pembro + QT"], ["Basal", "Labs/TSH/cortisol segun protocolo"], ["Imagen", "8-12 semanas"], ["Toxicidad", "irAE y mielosupresion"]]
+        };
+      }
+
+      if (s.line === "1" && brcaMut && !pdl1Positive) {
+        return {
+          title: "PARP inhibitor o platino/QT",
+          score: 82,
+          evidence: "gBRCA1/2 patologico en HER2 negativo: olaparib o talazoparib son alternativa a quimioterapia.",
+          caution: "Si crisis visceral o necesidad de respuesta rapida, valorar quimioterapia/platinum; revisar uso previo de platinum.",
+          tags: [["", "gBRCA mutado"], ["gray", "PD-L1 negativo"], ["warn", "Secuencia individual"]],
+          goal: rapid ? "Respuesta" : "Control",
+          tox: "Hematol.",
+          steps: [["Elegir", "PARP vs QT"], ["Consejo", "Genetica familiar"], ["Imagen", "8-12 semanas"], ["Secuencia", "ADC al progresar"]]
+        };
+      }
+
+      if (laterLine && her2Low) {
+        return {
+          title: "ADC: SG o T-DXd",
+          score: 84,
+          evidence: "Tras progresion, considerar sacituzumab govitecan; si HER2-low/ultralow y quimioterapia previa, valorar trastuzumab deruxtecan.",
+          caution: "La secuencia SG/T-DXd depende de exposicion previa, enfermedad SNC, riesgo de ILD, toxicidad hematologica y disponibilidad.",
+          tags: [["", "2L+"], ["rose", "HER2-low/ultralow"], ["violet", "ADC"]],
+          goal: "Control",
+          tox: "ADC",
+          steps: [["Confirmar", "HER2 y Trop-2 no requerido"], ["Elegir ADC", "SG vs T-DXd"], ["Profilaxis", "Neutropenia/nausea/ILD"], ["Reevaluar", "Progresion/intolerancia"]]
+        };
+      }
+
+      if (laterLine) {
+        return {
+          title: "Sacituzumab govitecan",
+          score: 86,
+          evidence: "Opcion preferente en TNBC metastasico pretratado, especialmente tras al menos una linea para enfermedad avanzada.",
+          caution: "Monitorizar neutropenia, diarrea, nauseas; adaptar a estado general y tratamientos previos.",
+          tags: [["", "2L+"], ["violet", "ADC Trop-2"], ["gray", "HER2 no amplificado"]],
+          goal: "Control",
+          tox: "Neutrop.",
+          steps: [["Iniciar", "SG si disponible"], ["Soporte", "Antiemesis/diarrea/G-CSF segun riesgo"], ["Imagen", "8-12 semanas"], ["Ensayo", "Valorar siguiente linea"]]
+        };
+      }
+
+      if (pdl1Positive && iciBlocked) {
+        return {
+          title: "Quimioterapia individualizada",
+          score: 74,
+          evidence: "PD-L1 positivo, pero inmunoterapia previa o contraindicada limita pembrolizumab.",
+          caution: "Si recaida corta tras ICI perioperatoria, discutir SG temprano o ensayo segun guia viva/disponibilidad.",
+          tags: [["warn", "ICI no ideal"], ["", "1L"], ["gray", "Individualizar"]],
+          goal: rapid ? "Respuesta" : "Control",
+          tox: "QT",
+          steps: [["Elegir QT", "Taxano/platinum/gemcitabina/capecitabina"], ["Ensayo", "Priorizar si posible"], ["Imagen", "8 semanas si alto tempo"], ["2L", "Plan ADC"]]
+        };
+      }
+
+      return {
+        title: "Quimioterapia o ensayo clinico",
+        score: 76,
+        evidence: "PD-L1 negativo, gBRCA wt o pendiente en primera linea: seleccionar quimioterapia segun exposicion previa y carga.",
+        caution: "Si recaida 6-12 meses tras tratamiento perioperatorio o alto riesgo, discutir ADC/ensayo y verificar ESMO viva local.",
+        tags: [["gray", "PD-L1 negativo"], ["", "1L"], ["violet", "Ensayo si disponible"]],
+        goal: rapid ? "Respuesta" : "Control",
+        tox: "QT",
+        steps: [["Completar", "BRCA/HER2/NGS"], ["Elegir QT", "Monoterapia o combinacion si crisis"], ["Ensayo", "Cribado temprano"], ["Plan 2L", "SG/T-DXd si aplica"]]
+      };
+    }
+
+    function therapyList(s) {
+      const rec = recommendation(s);
+      const list = [
+        {
+          name: rec.title,
+          tag: "Ruta sugerida",
+          body: rec.evidence + " " + rec.caution
+        },
+        {
+          name: "Ensayo clinico",
+          tag: s.trial === "yes" ? "Prioritario" : "Si aparece opcion",
+          body: "Recomendable en cada cambio de linea, especialmente en TNBC refractario, enfermedad SNC, biomarcadores raros o necesidad de estrategia ADC/IO."
+        }
+      ];
+      if (Number(s.pdl1) >= 10 && s.priorIci === "no") list.push({ name: "Pembrolizumab + quimioterapia", tag: "PD-L1 CPS >=10", body: "Usar en 1L si no ha recibido quimioterapia metastasica y es candidata a inmunoterapia." });
+      if (s.brca === "mut") list.push({ name: "Olaparib / talazoparib", tag: "gBRCA", body: "Alternativa a quimioterapia en HER2 negativo con variante germinal BRCA1/2 patologica o probablemente patologica." });
+      if (Number(s.line) >= 2) list.push({ name: "Sacituzumab govitecan", tag: "ADC Trop-2", body: "Opcion fuerte tras progresion a tratamiento previo; no requiere seleccion por Trop-2 en practica habitual." });
+      if ((s.her2 === "low" || s.her2 === "ultralow") && Number(s.line) >= 2) list.push({ name: "Trastuzumab deruxtecan", tag: "HER2-low/ultralow", body: "Considerar si HER2-low/ultralow y quimioterapia previa; vigilar ILD/neumonitis y seleccionar bien." });
+      list.push({ name: "Quimioterapia secuencial", tag: "Backbone", body: "Taxano, platinum, capecitabina, eribulina, vinorelbina o gemcitabina segun exposicion, sintomas, preferencia y disponibilidad." });
+      return list;
+    }
+
+    function iconCheck() {
+      return '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>';
+    }
+
+    function renderInputs(containerId) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = inputGroups.map(group => {
+        if (group.type === "number") {
+          return `<div class="field panel"><label>${group.label}</label><div class="number-row"><input type="number" min="0" max="100" value="${state[group.key]}" data-number="${group.key}" aria-label="${group.label}"><span class="pill ${Number(state.pdl1) >= 10 ? "" : "gray"}">${Number(state.pdl1) >= 10 ? "CPS >=10" : "CPS <10"}</span></div></div>`;
+        }
+        const buttons = group.options.map(([value, label]) => `<button class="segment ${state[group.key] === value ? "active" : ""}" data-key="${group.key}" data-value="${value}">${label}</button>`).join("");
+        return `<div class="field panel"><label>${group.label}</label><div class="segmented">${buttons}</div></div>`;
+      }).join("");
+    }
+
+    function renderChecklist() {
+      const diag = document.getElementById("diagnosisChecklist");
+      diag.innerHTML = diagnosisItems.map(([key, label, note]) => `<button class="switch-item ${state.diagnosis.has(key) ? "done" : ""}" data-check="diagnosis" data-id="${key}"><span class="check-dot">${state.diagnosis.has(key) ? iconCheck() : ""}</span><span>${label}</span><small>${note}</small></button>`).join("");
+      document.getElementById("diagnosisProgress").textContent = `${state.diagnosis.size}/${diagnosisItems.length}`;
+
+      const alerts = document.getElementById("alertChecklist");
+      alerts.innerHTML = alertItems.map(([key, label, note]) => `<button class="switch-item ${state.alerts.has(key) ? "done" : ""}" data-check="alerts" data-id="${key}"><span class="check-dot">${state.alerts.has(key) ? iconCheck() : ""}</span><span>${label}</span><small>${note}</small></button>`).join("");
+    }
+
+    function renderRecommendation() {
+      const rec = recommendation(state);
+      document.getElementById("recTitle").textContent = rec.title;
+      document.getElementById("recScore").textContent = `${rec.score}%`;
+      document.getElementById("recScoreText").textContent = rec.score >= 84 ? "Alto" : "Medio";
+      document.getElementById("recEvidence").textContent = rec.evidence;
+      document.getElementById("recCaution").textContent = rec.caution;
+      document.getElementById("stripGoal").textContent = rec.goal;
+      document.getElementById("stripGoalText").textContent = rec.goal === "Respuesta" ? "alto tempo/carga" : "enfermedad sistemica";
+      document.getElementById("stripTrial").textContent = state.trial === "yes" ? "Valorar" : "Buscar";
+      document.getElementById("stripTox").textContent = rec.tox;
+      document.getElementById("stripToxText").textContent = rec.tox === "Inmune" ? "irAE + QT" : "segun regimen";
+      document.getElementById("recPills").innerHTML = rec.tags.map(([tone, text]) => `<span class="pill ${tone}">${text}</span>`).join("");
+      document.getElementById("nextSteps").innerHTML = rec.steps.map(([title, sub]) => `<div class="step"><div class="circle"><svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div><strong>${title}</strong><small>${sub}</small></div>`).join("");
+
+      const cons = [];
+      cons.push([state.visceral === "crisis" ? "rose" : state.visceral === "alta" ? "warn" : "", state.visceral === "crisis" ? "Crisis visceral" : state.visceral === "alta" ? "Carga alta" : "Carga baja"]);
+      cons.push([state.cns === "active" ? "rose" : state.cns === "stable" ? "warn" : "", state.cns === "active" ? "SNC activo" : state.cns === "stable" ? "SNC estable" : "SNC no conocido"]);
+      cons.push([state.trial === "yes" ? "violet" : "gray", state.trial === "yes" ? "Ensayo: considerar" : "Ensayo no disponible"]);
+      cons.push([Number(state.pdl1) >= 10 ? "" : "gray", Number(state.pdl1) >= 10 ? "PD-L1 positivo" : "PD-L1 negativo"]);
+      document.getElementById("considerationPills").innerHTML = cons.map(([tone, text]) => `<span class="pill ${tone}">${text}</span>`).join("");
+
+      document.getElementById("metricPdl1").textContent = state.pdl1;
+      document.getElementById("metricPdl1Text").textContent = Number(state.pdl1) >= 10 ? "Positivo" : "Negativo";
+      document.getElementById("metricBrca").textContent = state.brca === "mut" ? "mut" : state.brca === "unknown" ? "?" : "wt";
+      document.getElementById("metricHer2").textContent = state.her2 === "low" ? "1+/2-" : state.her2 === "ultralow" ? "ultra" : state.her2 === "pos" ? "amp" : "0";
+      document.getElementById("metricHer2Text").textContent = state.her2 === "pos" ? "No TNBC" : state.her2 === "low" || state.her2 === "ultralow" ? "HER2 bajo" : "Negativo";
+      document.getElementById("metricIci").textContent = state.priorIci === "no" ? "No" : state.priorIci === "yes" ? "Si" : "Contra";
+      document.getElementById("metricIciText").textContent = state.priorIci === "no" ? "Naive" : state.priorIci === "yes" ? "Previa" : "Evitar";
+      document.getElementById("metricLine").textContent = state.line === "3" ? "3L+" : `${state.line}L`;
+      document.getElementById("metricEcog").textContent = state.ecog;
+      document.getElementById("metricBurden").textContent = state.visceral === "crisis" ? "Crisis" : state.visceral === "alta" ? "Alta" : "Baja";
+    }
+
+    function renderTherapies() {
+      document.getElementById("therapyCards").innerHTML = therapyList(state).map(item => `<article class="therapy"><header><h3>${item.name}</h3><span class="pill">${item.tag}</span></header><p>${item.body}</p></article>`).join("");
+    }
+
+    function renderFollow() {
+      const follow = [
+        ["Respuesta", "TC cada 8-12 semanas o cada 2-4 ciclos; adelantar si deterioro clinico."],
+        ["Toxicidad", "Plan especifico por regimen: irAE con ICI, neutropenia/diarrea con SG, ILD con T-DXd, hematologia con PARP/QT."],
+        ["Soporte", "Dolor, hueso, nutricion, ejercicio, salud mental, fertilidad, cuidados paliativos tempranos si carga sintomatica."],
+        ["Rebiopsia", "En progresion atipica o tras varias lineas, valorar receptor conversion y NGS si cambia conducta."],
+        ["Objetivos", "Alinear decision con tempo, preferencias, calidad de vida y disponibilidad local."]
+      ];
+      document.getElementById("followList").innerHTML = follow.map(([title, body]) => `<div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><strong>${title}</strong><p>${body}</p></div></div>`).join("");
+    }
+
+    function renderSources() {
+      document.getElementById("sourceList").innerHTML = sources.map(src => `<a class="source" href="${src.url}" target="_blank" rel="noopener"><strong>${src.title}</strong><span>${src.note}</span></a>`).join("");
+    }
+
+    function setTab(tab) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showDrawer(title, html) {
+      const drawer = document.getElementById("drawer");
+      drawer.innerHTML = `<div class="card-head"><h2>${title}</h2><button class="icon-btn" id="closeDrawer" aria-label="Cerrar"><svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>${html}`;
+      drawer.classList.add("open");
+      document.getElementById("scrim").classList.add("open");
+      document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer").classList.remove("open");
+      document.getElementById("scrim").classList.remove("open");
+    }
+
+    function renderAll() {
+      renderInputs("routeInputs");
+      renderInputs("treatmentInputs");
+      renderChecklist();
+      renderRecommendation();
+      renderTherapies();
+      renderFollow();
+      renderSources();
+    }
+
+    document.addEventListener("click", (event) => {
+      const tabButton = event.target.closest("[data-tab]");
+      if (tabButton) setTab(tabButton.dataset.tab);
+
+      const goButton = event.target.closest("[data-go]");
+      if (goButton) setTab(goButton.dataset.go);
+
+      const segment = event.target.closest("[data-key]");
+      if (segment) {
+        state[segment.dataset.key] = segment.dataset.value;
+        renderAll();
+      }
+
+      const check = event.target.closest("[data-check]");
+      if (check) {
+        const set = state[check.dataset.check];
+        set.has(check.dataset.id) ? set.delete(check.dataset.id) : set.add(check.dataset.id);
+        renderAll();
+      }
+    });
+
+    document.addEventListener("input", (event) => {
+      const input = event.target.closest("[data-number]");
+      if (!input) return;
+      state[input.dataset.number] = Math.max(0, Math.min(100, Number(input.value || 0)));
+      renderAll();
+    });
+
+    document.getElementById("detailButton").addEventListener("click", () => {
+      const rec = recommendation(state);
+      showDrawer("Detalle de recomendacion", `<div class="list"><div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20l9-16-16 9 7 1 1 7Z"/></svg></span><div><strong>${rec.title}</strong><p>${rec.evidence}</p></div></div><div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M10 2v6L4 20h16L14 8V2"/></svg></span><div><strong>Puntos de seguridad</strong><p>${rec.caution}</p></div></div><div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg></span><div><strong>Fuente</strong><p>Verifica siempre el algoritmo actualizado en ESMO Living Guidelines y disponibilidad local antes de tratar.</p></div></div></div>`);
+    });
+
+    document.getElementById("moreButton").addEventListener("click", () => {
+      showDrawer("Acciones", `<div class="treatment-grid"><button class="btn" data-go="diagnosis">Completar diagnostico</button><button class="btn" data-go="treatment">Comparar opciones</button><button class="btn" data-go="follow">Abrir seguimiento</button><a class="btn" href="${sources[0].url}" target="_blank" rel="noopener">Abrir ESMO viva</a></div>`);
+    });
+
+    document.getElementById("acceptButton").addEventListener("click", () => {
+      state.accepted = !state.accepted;
+      document.getElementById("acceptButton").innerHTML = state.accepted ? `${iconCheck()}Ruta aceptada` : `${iconCheck()}Aceptar ruta`;
+    });
+
+    document.getElementById("showFullPath").addEventListener("click", () => {
+      const cards = therapyList(state).map(item => `<article class="therapy"><header><h3>${item.name}</h3><span class="pill">${item.tag}</span></header><p>${item.body}</p></article>`).join("");
+      showDrawer("Ruta completa", `<div class="treatment-grid">${cards}</div>`);
+    });
+
+    document.getElementById("menuButton").addEventListener("click", () => {
+      showDrawer("Resumen rapido", `<div class="list"><div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><div><strong>${recommendation(state).title}</strong><p>${recommendation(state).evidence}</p></div></div><div class="list-row"><span class="tiny-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-7"/></svg></span><div><strong>Proximo control</strong><p>Imagen cada 8-12 semanas, antes si sintomas o deterioro.</p></div></div></div>`);
+    });
+
+    document.getElementById("dateButton").addEventListener("click", () => setTab("sources"));
+    document.getElementById("resetScenario").addEventListener("click", () => {
+      Object.assign(state, { pdl1: 10, brca: "wt", her2: "0", priorIci: "no", line: "1", relapse: ">12", visceral: "alta", ecog: "1", cns: "no", tnConfirmed: "yes", trial: "yes" });
+      renderAll();
+    });
+    document.getElementById("scrim").addEventListener("click", closeDrawer);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
